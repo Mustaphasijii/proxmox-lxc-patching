@@ -1,17 +1,19 @@
 ---
 - name: Create pre-patch snapshot on Proxmox
-  hosts: lxc_patch_batch1:lxc_patch_batch2
+  hosts: proxmox01
   gather_facts: false
-  ignore_unreachable: true
+  vars:
+    # Hier die CT-IDs eintragen, die einen Snapshot bekommen sollen
+    ct_ids:
+      - 101
+      # - 102
+      # - 103
   tasks:
-    - name: Create snapshot
+    - name: Create snapshot for each CT
       ansible.builtin.shell: |
         set -o pipefail
         SNAP="prepatch_{{ patch_tag | default('manual') }}"
-        pct snapshot "{{ ct_id }}" "$SNAP" --description "Semaphore Pre-Patch"
+        pct snapshot "{{ item }}" "$SNAP" --description "Semaphore Pre-Patch"
       args:
         executable: /bin/bash
-      delegate_to: proxmox01
-      vars:
-        ansible_user: root
-      when: ct_id is defined
+      loop: "{{ ct_ids }}"
