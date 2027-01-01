@@ -1,0 +1,28 @@
+---
+- name: Patch Proxmox LXC containers safely
+  hosts: lxc_patch_batch1:lxc_patch_batch2
+  serial: 1
+  become: true
+
+  tasks:
+    - name: Wait for apt lock and update cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 300
+
+    - name: Upgrade OS packages
+      ansible.builtin.apt:
+        upgrade: dist
+        autoremove: true
+        autoclean: true
+      register: apt_res
+
+    - name: Check if reboot flag exists
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_flag
+
+    - name: Warn if reboot is required (manual/controlled decision)
+      ansible.builtin.debug:
+        msg: "REBOOT REQUIRED on {{ inventory_hostname }} ({{ ansible_host }})"
+      when: reboot_flag.stat.exists
