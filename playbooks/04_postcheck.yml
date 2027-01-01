@@ -1,15 +1,27 @@
 ---
-- name: Post-Check reboot requirement
+- name: Post-Check and controlled reboot
   hosts: lxc_patch_batch1:lxc_patch_batch2
+  serial: 1
   gather_facts: false
   become: true
   ignore_unreachable: true
+
   tasks:
     - name: Check /var/run/reboot-required
       ansible.builtin.stat:
         path: /var/run/reboot-required
       register: reboot_flag
+
     - name: Print reboot notice
       ansible.builtin.debug:
-        msg: "REBOOT REQUIRED on {{ inventory_hostname }}"
+        msg: "REBOOT REQUIRED on {{ inventory_hostname }} - starting controlled reboot..."
+      when: reboot_flag.stat.exists
+
+    - name: Reboot LXC container safely
+      ansible.builtin.reboot:
+        msg: "Reboot triggered by Semaphore Patchday"
+        connect_timeout: 5
+        reboot_timeout: 120
+        pre_reboot_delay: 2
+        post_reboot_delay: 5
       when: reboot_flag.stat.exists
