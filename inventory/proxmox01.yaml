@@ -1,0 +1,10 @@
+all:
+  vars:
+    ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
+  children:
+    proxmox_hosts:
+      hosts:
+        proxmox01:
+          ansible_host: 192.168.1.30
+          ansible_user: root
+          ansible_become: false
