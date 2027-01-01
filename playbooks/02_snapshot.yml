@@ -3,9 +3,15 @@
   hosts: proxmox01
   gather_facts: false
   vars:
-    # Liest automatisch alle ct_id-Werte aus batch1 und batch2 aus
-    target_hosts: "{{ groups['lxc_patch_batch1'] + groups['lxc_patch_batch2'] }}"
-    ct_ids: "{{ target_hosts | map('extract', hostvars, 'ct_id') | list }}"
+    ct_ids:
+      - 100
+      - 101
+      - 102
+      - 103
+      - 104
+      - 105
+      - 106
+      - 107
   tasks:
     - name: Create snapshot for each CT
       ansible.builtin.shell: |
