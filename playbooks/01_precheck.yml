@@ -1,0 +1,8 @@
+---
+- name: Pre-Check LXC containers
+  hosts: lxc_patch_batch1:lxc_patch_batch2
+  gather_facts: false
+  ignore_unreachable: true
+  tasks:
+    - name: Check SSH & Python reachability
+      ansible.builtin.ping:
