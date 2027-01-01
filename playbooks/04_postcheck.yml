@@ -1,0 +1,15 @@
+---
+- name: Post-Check reboot requirement
+  hosts: lxc_patch_batch1:lxc_patch_batch2
+  gather_facts: false
+  become: true
+  ignore_unreachable: true
+  tasks:
+    - name: Check /var/run/reboot-required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_flag
+    - name: Print reboot notice
+      ansible.builtin.debug:
+        msg: "REBOOT REQUIRED on {{ inventory_hostname }}"
+      when: reboot_flag.stat.exists
