@@ -2,9 +2,6 @@
 - name: Run Pre-Check
   ansible.builtin.import_playbook: 01_precheck.yml
 
-- name: Run Snapshot
-  ansible.builtin.import_playbook: 02_snapshot.yml
-
 - name: Run Update
   ansible.builtin.import_playbook: 03_update.yml
 
