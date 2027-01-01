@@ -1,0 +1,14 @@
+---
+- name: Update OS packages
+  hosts: lxc_patch_batch1:lxc_patch_batch2
+  serial: 1
+  become: true
+  ignore_unreachable: true
+  tasks:
+    - name: Update cache and upgrade packages
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 300
+        upgrade: dist
+        autoremove: true
+        autoclean: true
