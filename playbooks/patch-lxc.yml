@@ -3,6 +3,7 @@
   hosts: lxc_patch_batch1:lxc_patch_batch2
   serial: 1
   become: true
+  ignore_unreachable: true
 
   tasks:
     - name: Wait for apt lock and update cache
