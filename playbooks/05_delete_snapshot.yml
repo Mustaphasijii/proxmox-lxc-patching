@@ -4,14 +4,24 @@
   gather_facts: false
   vars:
     ct_ids:
+      - 100
       - 101
-      # - 102
-      # - 103
+      - 102
+      - 103
+      - 104
+      - 105
+      - 106
+      - 107
   tasks:
     - name: Remove snapshot for each CT
       ansible.builtin.shell: |
         set -o pipefail
-        pct delsnapshot "{{ item }}" "prepatch_{{ patch_tag | default('manual') }}"
+        SNAP="prepatch_{{ patch_tag | default('manual') }}"
+        if pct listsnapshot "{{ item }}" | grep -q "$SNAP"; then
+          pct delsnapshot "{{ item }}" "$SNAP"
+        else
+          echo "Snapshot $SNAP auf CT {{ item }} nicht vorhanden - übersprungen"
+        fi
       args:
         executable: /bin/bash
       loop: "{{ ct_ids }}"
